@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drum Machine</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        background: #1a1a2e;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: sans-serif;
+      }
+
+      #drum-machine {
+        background: #16213e;
+        border-radius: 16px;
+        padding: 32px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        width: 380px;
+      }
+
+      h1 {
+        color: #a0c4ff;
+        font-size: 1.6rem;
+        margin-bottom: 20px;
+        letter-spacing: 2px;
+      }
+
+      #display {
+        background: #0d1117;
+        color: #a0c4ff;
+        border-radius: 8px;
+        padding: 12px 20px;
+        margin-bottom: 24px;
+        font-size: 1rem;
+        letter-spacing: 1px;
+        min-height: 44px;
+        border: 1px solid #0f3460;
+      }
+
+      .pad-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .drum-pad {
+        background: #0f3460;
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 24px 0;
+        cursor: pointer;
+        border: 2px solid #533483;
+        transition: background 0.1s, transform 0.1s;
+        user-select: none;
+      }
+
+      .drum-pad:hover {
+        background: #533483;
+      }
+
+      .drum-pad:active {
+        transform: scale(0.94);
+        background: #a0c4ff;
+        color: #1a1a2e;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+
+    <script>
+      var pads = [
+        { key: 'Q', id: 'Heater-1',   src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-1.mp3' },
+        { key: 'W', id: 'Heater-2',   src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-2.mp3' },
+        { key: 'E', id: 'Heater-3',   src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-3.mp3' },
+        { key: 'A', id: 'Heater-4',   src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-4_1.mp3' },
+        { key: 'S', id: 'Clap',       src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-6.mp3' },
+        { key: 'D', id: 'Open-HH',    src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Dsc_Oh.mp3' },
+        { key: 'Z', id: 'Kick-n-Hat', src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Kick_n_Hat.mp3' },
+        { key: 'X', id: 'Kick',       src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/RP4_KICK_1.mp3' },
+        { key: 'C', id: 'Closed-HH',  src: 'https://cdn.freecodecamp.org/testable-projects-fcc/audio/Cev_H2.mp3' }
+      ];
+
+      var e = React.createElement;
+
+      class App extends React.Component {
+        constructor(props) {
+          super(props);
+          this.state = { display: 'Press a pad or key' };
+          this.handleKey = this.handleKey.bind(this);
+        }
+
+        componentDidMount() {
+          document.addEventListener('keydown', this.handleKey);
+        }
+
+        componentWillUnmount() {
+          document.removeEventListener('keydown', this.handleKey);
+        }
+
+        handleKey(event) {
+          var key = event.key.toUpperCase();
+          var pad = pads.find(function(p) { return p.key === key; });
+          if (pad) this.playPad(pad);
+        }
+
+        playPad(pad) {
+          var audio = document.getElementById(pad.key);
+          if (audio) {
+            audio.currentTime = 0;
+            audio.play();
+            this.setState({ display: pad.id });
+          }
+        }
+
+        render() {
+          var self = this;
+
+          return e('div', { id: 'drum-machine' },
+            e('h1', null, 'Drum Machine'),
+            e('div', { id: 'display' }, self.state.display),
+            e('div', { className: 'pad-grid' },
+              pads.map(function(pad) {
+                return e('div', {
+                  key: pad.key,
+                  id: pad.id,
+                  className: 'drum-pad',
+                  onClick: function() { self.playPad(pad); }
+                },
+                  pad.key,
+                  e('audio', {
+                    id: pad.key,
+                    className: 'clip',
+                    src: pad.src
+                  })
+                );
+              })
+            )
+          );
+        }
+      }
+
+      ReactDOM.render(e(App, null), document.getElementById('app'));
+    </script>
+  </body>
+</html>
